@@ -1,0 +1,636 @@
+
+local Players     = game:GetService("Players")
+local RunService  = game:GetService("RunService")
+local UIS         = game:GetService("UserInputService")
+local CoreGui     = game:GetService("CoreGui")
+local TweenService= game:GetService("TweenService")
+local LP          = Players.LocalPlayer
+
+local hui = CoreGui
+pcall(function() hui = gethui() end)
+
+for _, n in ipairs({"cracked_ui", "cracked_splash"}) do
+    local o = hui:FindFirstChild(n)
+    if o then o:Destroy() end
+end
+
+local C = {
+    Active     = false,
+    Fov        = 170,
+    Prediction = 35,
+    Smoothness = 25,
+    TeamCheck  = true,
+    WallCheck  = false,
+    ShowFov    = true,
+}
+
+local ACCENT      = Color3.fromRGB(255, 208, 60)
+local ACCENT_DIM  = Color3.fromRGB(168, 126, 24)
+local INK         = Color3.fromRGB(13, 13, 16)
+local INK_2       = Color3.fromRGB(21, 21, 26)
+local LINE        = Color3.fromRGB(44, 44, 52)
+local TXT         = Color3.fromRGB(226, 226, 233)
+local MUTE        = Color3.fromRGB(126, 126, 138)
+
+local function tw(o, p, t, s, d)
+    local tween = TweenService:Create(o, TweenInfo.new(t, s or Enum.EasingStyle.Quad, d or Enum.EasingDirection.Out), p)
+    tween:Play()
+    return tween
+end
+
+local function corner(o, r)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, r)
+    c.Parent = o
+    return c
+end
+
+------------------------------------------------------------------
+-- duck mark
+------------------------------------------------------------------
+local function buildDuck(parent, w)
+    local s = w / 140
+    local root = Instance.new("Frame")
+    root.Size = UDim2.fromOffset(w, math.floor(120 * s))
+    root.BackgroundTransparency = 1
+    root.Parent = parent
+
+    local glow = Instance.new("Frame")
+    glow.Size = UDim2.fromOffset(190 * s, 190 * s)
+    glow.Position = UDim2.fromOffset(20 * s, -20 * s)
+    glow.BackgroundColor3 = ACCENT
+    glow.BackgroundTransparency = 0.88
+    glow.BorderSizePixel = 0
+    glow.Parent = root
+    corner(glow, 999)
+
+    local tail = Instance.new("Frame")
+    tail.Size = UDim2.fromOffset(38 * s, 30 * s)
+    tail.Position = UDim2.fromOffset(-2 * s, 42 * s)
+    tail.Rotation = -22
+    tail.BackgroundColor3 = ACCENT
+    tail.BorderSizePixel = 0
+    tail.Parent = root
+    corner(tail, 10)
+
+    local body = Instance.new("Frame")
+    body.Size = UDim2.fromOffset(102 * s, 66 * s)
+    body.Position = UDim2.fromOffset(12 * s, 46 * s)
+    body.BackgroundColor3 = ACCENT
+    body.BorderSizePixel = 0
+    body.Parent = root
+    corner(body, 34)
+
+    local wing = Instance.new("Frame")
+    wing.Size = UDim2.fromOffset(50 * s, 32 * s)
+    wing.Position = UDim2.fromOffset(30 * s, 62 * s)
+    wing.BackgroundColor3 = ACCENT_DIM
+    wing.BackgroundTransparency = 0.15
+    wing.BorderSizePixel = 0
+    wing.Parent = root
+    corner(wing, 16)
+
+    local neck = Instance.new("Frame")
+    neck.Size = UDim2.fromOffset(40 * s, 40 * s)
+    neck.Position = UDim2.fromOffset(68 * s, 34 * s)
+    neck.BackgroundColor3 = ACCENT
+    neck.BorderSizePixel = 0
+    neck.Parent = root
+    corner(neck, 20)
+
+    local head = Instance.new("Frame")
+    head.Size = UDim2.fromOffset(46 * s, 46 * s)
+    head.Position = UDim2.fromOffset(72 * s, 18 * s)
+    head.BackgroundColor3 = ACCENT
+    head.BorderSizePixel = 0
+    head.Parent = root
+    corner(head, 23)
+
+    local beak = Instance.new("Frame")
+    beak.Size = UDim2.fromOffset(22 * s, 12 * s)
+    beak.Position = UDim2.fromOffset(112 * s, 38 * s)
+    beak.Rotation = 8
+    beak.BackgroundColor3 = Color3.fromRGB(255, 152, 48)
+    beak.BorderSizePixel = 0
+    beak.Parent = root
+    corner(beak, 6)
+
+    local eye = Instance.new("Frame")
+    eye.Size = UDim2.fromOffset(6 * s, 6 * s)
+    eye.Position = UDim2.fromOffset(100 * s, 34 * s)
+    eye.BackgroundColor3 = INK
+    eye.BorderSizePixel = 0
+    eye.Parent = root
+    corner(eye, 3)
+
+    return root
+end
+
+------------------------------------------------------------------
+-- splash
+------------------------------------------------------------------
+local splash = Instance.new("ScreenGui")
+splash.Name = "cracked_splash"
+splash.IgnoreGuiInset = true
+splash.DisplayOrder = 1000
+splash.ResetOnSpawn = false
+splash.Parent = hui
+
+local backdrop = Instance.new("Frame")
+backdrop.Size = UDim2.fromScale(1, 1)
+backdrop.BackgroundColor3 = Color3.fromRGB(8, 8, 10)
+backdrop.BackgroundTransparency = 1
+backdrop.BorderSizePixel = 0
+backdrop.Parent = splash
+
+local stage = Instance.new("Frame")
+stage.AnchorPoint = Vector2.new(0.5, 0.5)
+stage.Position = UDim2.fromScale(0.5, 0.45)
+stage.Size = UDim2.fromOffset(400, 300)
+stage.BackgroundTransparency = 1
+stage.Parent = splash
+
+local duckHold = Instance.new("Frame")
+duckHold.AnchorPoint = Vector2.new(0.5, 0.5)
+duckHold.Position = UDim2.fromScale(0.5, 0.32)
+duckHold.Size = UDim2.fromOffset(150, 130)
+duckHold.BackgroundTransparency = 1
+duckHold.Parent = stage
+local duckScale = Instance.new("UIScale")
+duckScale.Scale = 0.2
+duckScale.Parent = duckHold
+buildDuck(duckHold, 150)
+
+local word = Instance.new("TextLabel")
+word.AnchorPoint = Vector2.new(0.5, 0.5)
+word.Position = UDim2.fromScale(0.5, 0.74)
+word.Size = UDim2.fromOffset(400, 70)
+word.BackgroundTransparency = 1
+word.Font = Enum.Font.GothamBlack
+word.TextSize = 56
+word.TextColor3 = ACCENT
+word.TextTransparency = 1
+word.Text = "cracked"
+word.Parent = stage
+local wGrad = Instance.new("UIGradient")
+wGrad.Color = ColorSequence.new(Color3.fromRGB(255, 244, 200), ACCENT)
+wGrad.Parent = word
+local wStroke = Instance.new("UIStroke")
+wStroke.Color = Color3.fromRGB(0, 0, 0)
+wStroke.Thickness = 3
+wStroke.Transparency = 1
+wStroke.Parent = word
+
+local tag = Instance.new("TextLabel")
+tag.AnchorPoint = Vector2.new(0.5, 0.5)
+tag.Position = UDim2.fromScale(0.5, 0.9)
+tag.Size = UDim2.fromOffset(400, 20)
+tag.BackgroundTransparency = 1
+tag.Font = Enum.Font.GothamMedium
+tag.TextSize = 11
+tag.TextColor3 = MUTE
+tag.TextTransparency = 1
+tag.Text = "A I M B O T   S U I T E"
+tag.Parent = stage
+
+------------------------------------------------------------------
+-- panel
+------------------------------------------------------------------
+local gui = Instance.new("ScreenGui")
+gui.Name = "cracked_ui"
+gui.IgnoreGuiInset = true
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 999
+gui.Parent = hui
+
+local panel = Instance.new("Frame")
+panel.AnchorPoint = Vector2.new(1, 0)
+panel.Position = UDim2.new(1, -18, 0, 88)
+panel.Size = UDim2.fromOffset(262, 428)
+panel.BackgroundColor3 = INK
+panel.BorderSizePixel = 0
+panel.GroupTransparency = 1
+panel.Parent = gui
+corner(panel, 14)
+
+local pGrad = Instance.new("UIGradient")
+pGrad.Color = ColorSequence.new(INK_2, Color3.fromRGB(11, 11, 14))
+pGrad.Rotation = 90
+pGrad.Parent = panel
+
+local pStroke = Instance.new("UIStroke")
+pStroke.Color = LINE
+pStroke.Thickness = 1
+pStroke.Parent = panel
+
+local pScale = Instance.new("UIScale")
+pScale.Scale = 0.86
+pScale.Parent = panel
+
+-- header
+local head = Instance.new("Frame")
+head.Size = UDim2.new(1, 0, 0, 52)
+head.BackgroundTransparency = 1
+head.Active = true
+head.Parent = panel
+
+local iconHold = Instance.new("Frame")
+iconHold.Position = UDim2.fromOffset(14, 15)
+iconHold.Size = UDim2.fromOffset(34, 29)
+iconHold.BackgroundTransparency = 1
+iconHold.Parent = head
+buildDuck(iconHold, 34)
+
+local brand = Instance.new("TextLabel")
+brand.Position = UDim2.fromOffset(56, 13)
+brand.Size = UDim2.fromOffset(140, 18)
+brand.BackgroundTransparency = 1
+brand.Font = Enum.Font.GothamBlack
+brand.TextSize = 15
+brand.TextXAlignment = Enum.TextXAlignment.Left
+brand.TextColor3 = ACCENT
+brand.Text = "cracked"
+brand.Parent = head
+local bGrad = Instance.new("UIGradient")
+bGrad.Color = ColorSequence.new(Color3.fromRGB(255, 244, 200), ACCENT)
+bGrad.Parent = brand
+
+local sub = Instance.new("TextLabel")
+sub.Position = UDim2.fromOffset(56, 29)
+sub.Size = UDim2.fromOffset(140, 14)
+sub.BackgroundTransparency = 1
+sub.Font = Enum.Font.GothamMedium
+sub.TextSize = 9
+sub.TextXAlignment = Enum.TextXAlignment.Left
+sub.TextColor3 = MUTE
+sub.Text = "AIMBOT SUITE  ·  V2"
+sub.Parent = head
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.fromOffset(24, 24)
+closeBtn.Position = UDim2.new(1, -34, 0, 14)
+closeBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+closeBtn.Text = "×"
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 15
+closeBtn.TextColor3 = TXT
+closeBtn.AutoButtonColor = false
+closeBtn.Parent = head
+corner(closeBtn, 7)
+
+local hr = Instance.new("Frame")
+hr.Size = UDim2.new(1, -28, 0, 1)
+hr.Position = UDim2.fromOffset(14, 52)
+hr.BackgroundColor3 = LINE
+hr.BorderSizePixel = 0
+hr.Parent = panel
+
+-- master switch
+local master = Instance.new("TextButton")
+master.Size = UDim2.new(1, -28, 0, 46)
+master.Position = UDim2.fromOffset(14, 64)
+master.BackgroundColor3 = Color3.fromRGB(24, 24, 29)
+master.BorderSizePixel = 0
+master.AutoButtonColor = false
+master.Text = ""
+master.Parent = panel
+corner(master, 10)
+
+local mStroke = Instance.new("UIStroke")
+mStroke.Color = LINE
+mStroke.Thickness = 1
+mStroke.Parent = master
+
+local mLabel = Instance.new("TextLabel")
+mLabel.Position = UDim2.fromOffset(12, 8)
+mLabel.Size = UDim2.fromOffset(120, 14)
+mLabel.BackgroundTransparency = 1
+mLabel.Font = Enum.Font.GothamBold
+mLabel.TextSize = 11
+mLabel.TextXAlignment = Enum.TextXAlignment.Left
+mLabel.TextColor3 = TXT
+mLabel.Text = "AIMBOT"
+mLabel.Parent = master
+
+local mState = Instance.new("TextLabel")
+mState.Position = UDim2.fromOffset(12, 24)
+mState.Size = UDim2.fromOffset(120, 12)
+mState.BackgroundTransparency = 1
+mState.Font = Enum.Font.GothamMedium
+mState.TextSize = 9
+mState.TextXAlignment = Enum.TextXAlignment.Left
+mState.TextColor3 = MUTE
+mState.Text = "IDLE"
+mState.Parent = master
+
+local mPill = Instance.new("Frame")
+mPill.Size = UDim2.fromOffset(40, 22)
+mPill.Position = UDim2.new(1, -52, 0.5, -11)
+mPill.BackgroundColor3 = Color3.fromRGB(40, 40, 48)
+mPill.BorderSizePixel = 0
+mPill.Parent = master
+corner(mPill, 11)
+
+local mKnob = Instance.new("Frame")
+mKnob.Size = UDim2.fromOffset(16, 16)
+mKnob.Position = UDim2.fromOffset(3, 3)
+mKnob.BackgroundColor3 = Color3.fromRGB(238, 238, 245)
+mKnob.BorderSizePixel = 0
+mKnob.Parent = mPill
+corner(mKnob, 8)
+
+-- sections
+local function section(text, y)
+    local holder = Instance.new("Frame")
+    holder.Size = UDim2.new(1, -28, 0, 16)
+    holder.Position = UDim2.fromOffset(14, y)
+    holder.BackgroundTransparency = 1
+    holder.Parent = panel
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.fromOffset(120, 16)
+    lbl.BackgroundTransparency = 1
+    lbl.Font = Enum.Font.GothamBold
+    lbl.TextSize = 9
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.TextColor3 = ACCENT_DIM
+    lbl.Text = text
+    lbl.Parent = holder
+
+    local line = Instance.new("Frame")
+    line.Size = UDim2.new(1, -110, 0, 1)
+    line.Position = UDim2.new(0, 108, 0.5, 0)
+    line.BackgroundColor3 = LINE
+    line.BorderSizePixel = 0
+    line.Parent = holder
+end
+
+section("TARGETING", 120)
+section("BEHAVIOUR", 288)
+
+local function makeSlider(label, minV, maxV, def, y, apply)
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, -28, 0, 40)
+    row.Position = UDim2.fromOffset(14, y)
+    row.BackgroundTransparency = 1
+    row.Parent = panel
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -46, 0, 14)
+    lbl.BackgroundTransparency = 1
+    lbl.Font = Enum.Font.GothamMedium
+    lbl.TextSize = 11
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.TextColor3 = TXT
+    lbl.Text = label
+    lbl.Parent = row
+
+    local val = Instance.new("TextLabel")
+    val.Size = UDim2.fromOffset(44, 14)
+    val.Position = UDim2.new(1, -44, 0, 0)
+    val.BackgroundTransparency = 1
+    val.Font = Enum.Font.GothamBold
+    val.TextSize = 11
+    val.TextXAlignment = Enum.TextXAlignment.Right
+    val.TextColor3 = ACCENT
+    val.Text = tostring(def)
+    val.Parent = row
+
+    local track = Instance.new("Frame")
+    track.Size = UDim2.new(1, 0, 0, 4)
+    track.Position = UDim2.fromOffset(0, 26)
+    track.BackgroundColor3 = Color3.fromRGB(38, 38, 45)
+    track.BorderSizePixel = 0
+    track.Active = true
+    track.Parent = row
+    corner(track, 2)
+
+    local fill = Instance.new("Frame")
+    fill.Size = UDim2.new((def - minV) / (maxV - minV), 0, 1, 0)
+    fill.BackgroundColor3 = ACCENT
+    fill.BorderSizePixel = 0
+    fill.Active = false
+    fill.Parent = track
+    corner(fill, 2)
+
+    local fGrad = Instance.new("UIGradient")
+    fGrad.Color = ColorSequence.new(ACCENT_DIM, ACCENT)
+    fGrad.Parent = fill
+
+    local knob = Instance.new("Frame")
+    knob.Size = UDim2.fromOffset(11, 11)
+    knob.Position = UDim2.new(1, -5.5, 0.5, -5.5)
+    knob.BackgroundColor3 = Color3.fromRGB(250, 250, 255)
+    knob.BorderSizePixel = 0
+    knob.Active = false
+    knob.Parent = fill
+    corner(knob, 6)
+
+    local holding = false
+
+    local function set(x)
+        local rel = math.clamp((x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
+        local v = math.floor(minV + rel * (maxV - minV) + 0.5)
+        fill.Size = UDim2.new(rel, 0, 1, 0)
+        val.Text = tostring(v)
+        apply(v)
+    end
+
+    track.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1
+        or i.UserInputType == Enum.UserInputType.Touch then
+            holding = true
+            set(i.Position.X)
+        end
+    end)
+    UIS.InputChanged:Connect(function(i)
+        if holding and (i.UserInputType == Enum.UserInputType.MouseMovement
+        or i.UserInputType == Enum.UserInputType.Touch) then
+            set(i.Position.X)
+        end
+    end)
+    UIS.InputEnded:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1
+        or i.UserInputType == Enum.UserInputType.Touch then
+            holding = false
+        end
+    end)
+end
+
+local function makeToggle(label, def, y, apply)
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, -28, 0, 28)
+    row.Position = UDim2.fromOffset(14, y)
+    row.BackgroundTransparency = 1
+    row.Parent = panel
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -54, 1, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.Font = Enum.Font.GothamMedium
+    lbl.TextSize = 11
+    lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.TextColor3 = TXT
+    lbl.Text = label
+    lbl.Parent = row
+
+    local pill = Instance.new("Frame")
+    pill.Size = UDim2.fromOffset(38, 21)
+    pill.Position = UDim2.new(1, -38, 0.5, -10.5)
+    pill.BackgroundColor3 = def and ACCENT or Color3.fromRGB(38, 38, 45)
+    pill.BorderSizePixel = 0
+    pill.Active = true
+    pill.Parent = row
+    corner(pill, 11)
+
+    local knob = Instance.new("Frame")
+    knob.Size = UDim2.fromOffset(15, 15)
+    knob.Position = def and UDim2.new(1, -18, 0.5, -7.5) or UDim2.fromOffset(3, 3)
+    knob.BackgroundColor3 = Color3.fromRGB(240, 240, 246)
+    knob.BorderSizePixel = 0
+    knob.Active = false
+    knob.Parent = pill
+    corner(knob, 8)
+
+    local on = def
+    local function render()
+        tw(pill, {BackgroundColor3 = on and ACCENT or Color3.fromRGB(38, 38, 45)}, 0.12)
+        tw(knob, {Position = on and UDim2.new(1, -18, 0.5, -7.5) or UDim2.fromOffset(3, 3)}, 0.12)
+    end
+
+    pill.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1
+        or i.UserInputType == Enum.UserInputType.Touch then
+            on = not on
+            render()
+            apply(on)
+        end
+    end)
+end
+
+makeSlider("FOV radius", 40, 500, C.Fov, 140, function(v) C.Fov = v end)
+makeSlider("Prediction", 0, 100, C.Prediction, 184, function(v) C.Prediction = v end)
+makeSlider("Smoothing", 0, 100, C.Smoothness, 228, function(v) C.Smoothness = v end)
+
+makeToggle("Team check", C.TeamCheck, 306, function(v) C.TeamCheck = v end)
+makeToggle("Wall check", C.WallCheck, 336, function(v) C.WallCheck = v end)
+makeToggle("Show FOV", C.ShowFov, 366, function(v) C.ShowFov = v end)
+
+local footer = Instance.new("TextLabel")
+footer.Size = UDim2.new(1, -28, 0, 14)
+footer.Position = UDim2.fromOffset(14, 402)
+footer.BackgroundTransparency = 1
+footer.Font = Enum.Font.GothamMedium
+footer.TextSize = 9
+footer.TextXAlignment = Enum.TextXAlignment.Left
+footer.TextColor3 = MUTE
+footer.Text = "cracked.  ·  delta"
+footer.Parent = panel
+
+------------------------------------------------------------------
+-- fov circle
+------------------------------------------------------------------
+local circle = Drawing.new("Circle")
+circle.Thickness = 1.5
+circle.Color = ACCENT
+circle.Filled = false
+circle.NumSides = 64
+circle.Transparency = 0.85
+circle.Visible = false
+
+------------------------------------------------------------------
+-- floating toggle
+------------------------------------------------------------------
+local float = Instance.new("Frame")
+float.Size = UDim2.fromOffset(58, 58)
+float.Position = UDim2.new(1, -92, 1, -140)
+float.BackgroundColor3 = Color3.fromRGB(16, 16, 21)
+float.BackgroundTransparency = 0.1
+float.BorderSizePixel = 0
+float.Active = true
+float.GroupTransparency = 1
+float.Parent = gui
+corner(float, 29)
+
+local fStroke = Instance.new("UIStroke")
+fStroke.Color = LINE
+fStroke.Thickness = 1
+fStroke.Parent = float
+
+local bar1 = Instance.new("Frame")
+bar1.Size = UDim2.fromOffset(2, 20)
+bar1.Position = UDim2.new(0.5, -1, 0.5, -10)
+bar1.BackgroundColor3 = MUTE
+bar1.BorderSizePixel = 0
+bar1.Parent = float
+
+local bar2 = Instance.new("Frame")
+bar2.Size = UDim2.fromOffset(20, 2)
+bar2.Position = UDim2.new(0.5, -10, 0.5, -1)
+bar2.BackgroundColor3 = MUTE
+bar2.BorderSizePixel = 0
+bar2.Parent = float
+
+local fDot = Instance.new("Frame")
+fDot.Size = UDim2.fromOffset(4, 4)
+fDot.Position = UDim2.new(0.5, -2, 0.5, -2)
+fDot.BackgroundColor3 = MUTE
+fDot.BorderSizePixel = 0
+fDot.Parent = float
+corner(fDot, 2)
+
+------------------------------------------------------------------
+-- state
+------------------------------------------------------------------
+local function renderMaster()
+    if C.Active then
+        tw(master, {BackgroundColor3 = Color3.fromRGB(32, 29, 16)}, 0.15)
+        tw(mStroke, {Color = ACCENT_DIM, Transparency = 0}, 0.15)
+        tw(mPill, {BackgroundColor3 = ACCENT}, 0.15)
+        tw(mKnob, {Position = UDim2.new(1, -19, 0.5, -8)}, 0.15)
+        mState.Text = "ACTIVE"
+        mState.TextColor3 = ACCENT
+        tw(float, {BackgroundColor3 = Color3.fromRGB(32, 29, 16)}, 0.15)
+        tw(fStroke, {Color = ACCENT, Transparency = 0}, 0.15)
+        bar1.BackgroundColor3 = ACCENT
+        bar2.BackgroundColor3 = ACCENT
+        fDot.BackgroundColor3 = ACCENT
+    else
+        tw(master, {BackgroundColor3 = Color3.fromRGB(24, 24, 29)}, 0.15)
+        tw(mStroke, {Color = LINE, Transparency = 0}, 0.15)
+        tw(mPill, {BackgroundColor3 = Color3.fromRGB(40, 40, 48)}, 0.15)
+        tw(mKnob, {Position = UDim2.fromOffset(3, 3)}, 0.15)
+        mState.Text = "IDLE"
+        mState.TextColor3 = MUTE
+        tw(float, {BackgroundColor3 = Color3.fromRGB(16, 16, 21)}, 0.15)
+        tw(fStroke, {Color = LINE, Transparency = 0}, 0.15)
+        bar1.BackgroundColor3 = MUTE
+        bar2.BackgroundColor3 = MUTE
+        fDot.BackgroundColor3 = MUTE
+    end
+end
+
+local function setActive(v)
+    C.Active = v
+    renderMaster()
+end
+
+master.MouseButton1Click:Connect(function() setActive(not C.Active) end)
+float.InputBegan:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1
+    or i.UserInputType == Enum.UserInputType.Touch then
+        setActive(not C.Active)
+    end
+end)
+
+------------------------------------------------------------------
+-- targeting
+------------------------------------------------------------------
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+
+local function getTarget()
+    local cam = workspace.CurrentCamera
+    if not cam then return nil end
+    local center = Vector2.new(cam.ViewportSize.X / 2, cam.ViewportSize.Y / 2)
+    local best,
